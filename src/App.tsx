@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { ApiError, authApi, taskApi } from "./api";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AuthSession, Task } from "./api";
+import { ApiError, authApi, taskApi } from "./api";
 import "./App.css";
 
 type AuthMode = "login" | "register";
@@ -70,7 +70,10 @@ function App() {
       try {
         return await operation(session.accessToken);
       } catch (requestError) {
-        if (!(requestError instanceof ApiError) || requestError.status !== 401) {
+        if (
+          !(requestError instanceof ApiError) ||
+          requestError.status !== 401
+        ) {
           throw requestError;
         }
 
@@ -291,7 +294,7 @@ function App() {
         <section className="welcome-panel">
           <div className="brand">
             <span className="brand-mark">✓</span>
-            <span>daymark</span>
+            <span>myDayMark</span>
           </div>
           <div className="welcome-copy">
             <p className="eyebrow">A little more focus, every day</p>
@@ -311,7 +314,7 @@ function App() {
           <div className="auth-card">
             <div className="mobile-brand brand">
               <span className="brand-mark">✓</span>
-              <span>daymark</span>
+              <span>myDayMark</span>
             </div>
             <p className="eyebrow">
               {authMode === "register" ? "A fresh start" : "Welcome back"}
@@ -363,16 +366,30 @@ function App() {
                 <span>Password</span>
                 <input
                   autoComplete={
-                    authMode === "register" ? "new-password" : "current-password"
+                    authMode === "register"
+                      ? "new-password"
+                      : "current-password"
                   }
-                  minLength={8}
+                  minLength={authMode === "register" ? 12 : 1}
                   name="password"
-                  placeholder="At least 8 characters"
+                  placeholder={
+                    authMode === "register"
+                      ? "At least 12 characters"
+                      : "Your password"
+                  }
                   required
                   type="password"
                 />
+                {authMode === "register" && (
+                  <span className="field-hint">
+                    Use a unique passphrase of at least 12 characters.
+                  </span>
+                )}
               </label>
-              <button className="button button-primary full-width" disabled={authBusy}>
+              <button
+                className="button button-primary full-width"
+                disabled={authBusy}
+              >
                 {authBusy
                   ? "Please wait…"
                   : authMode === "register"
@@ -384,7 +401,7 @@ function App() {
             <p className="auth-switch">
               {authMode === "register"
                 ? "Already have an account?"
-                : "New to daymark?"}{" "}
+                : "New to myDayMark?"}{" "}
               <button
                 className="text-button"
                 onClick={() => {
@@ -406,9 +423,9 @@ function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a aria-label="daymark home" className="brand" href="/">
+        <a aria-label="myDayMark home" className="brand" href="/">
           <span className="brand-mark">✓</span>
-          <span>daymark</span>
+          <span>myDayMark</span>
         </a>
         <div className="user-menu">
           <div className="user-avatar" aria-hidden="true">
@@ -469,7 +486,10 @@ function App() {
         {notice && (
           <div className="alert alert-success dashboard-alert" role="status">
             {notice}
-            <button aria-label="Dismiss message" onClick={() => setNotice(null)}>
+            <button
+              aria-label="Dismiss message"
+              onClick={() => setNotice(null)}
+            >
               ×
             </button>
           </div>
@@ -485,7 +505,9 @@ function App() {
               {(["all", "active", "completed"] as const).map((option) => (
                 <button
                   aria-pressed={filter === option}
-                  className={filter === option ? "filter-tab selected" : "filter-tab"}
+                  className={
+                    filter === option ? "filter-tab selected" : "filter-tab"
+                  }
                   key={option}
                   onClick={() => setFilter(option)}
                 >
@@ -551,7 +573,9 @@ function App() {
             <ul className="task-list">
               {visibleTasks.map((task) => (
                 <li
-                  className={task.is_completed ? "task-row is-complete" : "task-row"}
+                  className={
+                    task.is_completed ? "task-row is-complete" : "task-row"
+                  }
                   key={task.id}
                 >
                   <button
